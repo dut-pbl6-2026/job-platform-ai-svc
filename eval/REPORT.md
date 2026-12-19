@@ -70,7 +70,7 @@ In-domain ρ (+0.006) and the independent Sonnet cross-check (+0.010) move up sl
 **+0.028 ρ** on the held-out jobs (paired bootstrap CI [+0.005, +0.050], P = 0.998) but nothing on
 AUC/NDCG@5 (±0.01, inside the noise). It costs **+780 MB of RAM** (1.60 GB vs 0.83 GB resident) and
 **3× the embedding latency** (693 ms vs 221 ms per request on 2 vCPU), which breaks the service's
-1 GB container budget (`mem_limit: 1g` in `job-platform-infra/docker-compose.yml`). A 0.03 ρ gain
+1 GB container budget (`memory: 1g` limit in `job-platform-infra/docker-compose.prod.yml`). A 0.03 ρ gain
 is not worth doubling the memory and the latency of the whole service, so the shipped model stays
 **MiniLM** — the measured headroom is in the features, not in the encoder (§4).
 
@@ -142,7 +142,7 @@ Measured on this service (MiniLM + Tesseract OCR, `OMP_THREAD_LIMIT=1` as in the
 | Peak (model load + request) | **≈ 900 MB** | — | 2 concurrent 5-page scanned PDFs: 2.69 s/request |
 
 **Minimum requirement: 2 vCPU, 2 GB RAM, 5 GB disk, no GPU.** The 1 GB container limit
-(`mem_limit: 1g`) fits with ~100 MB of headroom. The Azure VM `Standard_B2ms` (2 vCPU / 8 GB)
+(`memory: 1g`) fits with ~100 MB of headroom. The Azure VM `Standard_B2s_v2` (2 vCPU / 8 GB)
 is comfortable. Cold request (parse + OCR + score) is p50 ≈ 2 s / p95 ≈ 4 s, inside the < 10 s
 target. Because ONNX runs single-threaded here, extra cores do not help — 2 vCPU is enough.
 
