@@ -14,7 +14,7 @@ log = logging.getLogger("ai.chat")
 DISCLAIMER = "Nội dung do hệ thống tạo theo mẫu, hãy kiểm tra lại tin tuyển dụng trước khi ứng tuyển."
 
 TEXT: dict[str, str] = {
-    I.GREETING: "Chào bạn! Mình là trợ lý việc làm của Job Platform. Bạn muốn tìm việc theo kỹ năng, vị trí hay địa điểm nào?",
+    I.GREETING: "Chào bạn! Mình là trợ lý việc làm của Vialo. Bạn muốn tìm việc theo kỹ năng, vị trí hay địa điểm nào?",
     I.HELP: (
         "Mình có thể giúp bạn:\n"
         "- Tìm việc theo kỹ năng, vị trí và địa điểm, ví dụ: \"tìm việc Java ở Hà Nội\"\n"
