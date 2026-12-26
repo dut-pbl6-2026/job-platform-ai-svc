@@ -1,17 +1,20 @@
 [tools]
 python = "3.12"
-uv = "latest"
+uv = "0.13.15"
 
 [tasks.install]
 run = "uv sync"
 description = "Install dependencies (needs tesseract-ocr with eng+vie installed on the machine)"
 
 [tasks.sync-env]
-run = "cp ../job-platform-infra/envs/.env.dev.example .env"
+run = "bash ../job-platform-infra/scripts/sync-env.sh dev"
+# On Windows a bare `bash` can resolve to WSL; a git alias runs the script in Git's own bash.
+run_windows = 'git -c "alias.syncenv=!bash ../job-platform-infra/scripts/sync-env.sh" syncenv dev'
 description = "Sync env from infra"
 
 [tasks.models]
-run = "HF_HUB_DISABLE_XET=1 uv run python scripts/download_models.py"
+run = "uv run python scripts/download_models.py"
+env = { HF_HUB_DISABLE_XET = "1" }
 description = "Download the embedding model into ./models (one-off, ~235 MB for MiniLM)"
 
 [tasks.eval-grid]
