@@ -4,6 +4,7 @@ import pytest
 
 from app.nlp.education import highest_level, required_level
 from app.nlp.experience import date_range_years, explicit_years, required_years
+from app.nlp.normalize import redact
 from app.nlp.sections import split_sections
 from app.nlp.skills import extract_skills
 
@@ -99,3 +100,23 @@ def test_alternative_groups():
     assert g("Kinh nghiệm với PostgreSQL hoặc MySQL") == [["postgresql", "mysql"]]
     assert g("Python, Django and Docker") == []
     assert g("Django or Flask and building REST APIs") == [["django", "flask"]]
+
+
+@pytest.mark.parametrize("text", [
+    "Implemented Passport strategy authentication", "Face ID integration", "Built ID generation service",
+    "Debugged memory address translation in the kernel", "Validated the email address format on signup",
+    "Thiết kế địa chỉ bộ nhớ cho vi điều khiển",
+])
+def test_redact_keeps_ordinary_cv_text(text):
+    assert redact(text) == text
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("ID: 012345678901", "[id]"), ("Passport B1234567", "[id]"), ("CCCD: 048203001234", "[id]"),
+    ("CMND 201234567", "[id]"), ("Hộ chiếu: C7654321", "[id]"),
+    ("Address: 54 Nguyen Luong Bang, Da Nang", "[address]"),
+    ("Địa chỉ: 54 Nguyễn Lương Bằng, Đà Nẵng", "[address]"),
+    ("Nơi ở : Liên Chiểu, Đà Nẵng", "[address]"),
+])
+def test_redact_removes_labelled_pii(text, expected):
+    assert redact(text) == expected

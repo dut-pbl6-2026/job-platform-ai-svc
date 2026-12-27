@@ -5,9 +5,9 @@ import unicodedata
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)")
 _URL = re.compile(r"(?:https?://|www\.|linkedin\.com/|github\.com/)\S+", re.IGNORECASE)
-_ID_NUMBER = re.compile(r"\b(?:CCCD|CMND|ID|Passport|Hộ\s*chiếu)\s*[:#-]?\s*[A-Z0-9]{6,15}\b", re.IGNORECASE)
+_ID_NUMBER = re.compile(r"\b(?:CCCD|CMND|ID|Passport|Hộ\s*chiếu)\s*[:#-]?\s*(?=[A-Z0-9]*\d)[A-Z0-9]{6,15}\b", re.IGNORECASE)
 _DOB = re.compile(r"\b(?:DOB|Date\s+of\s+birth|Ngày\s*sinh|Sinh\s*ngày)\s*[:#-]?\s*\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}\b", re.IGNORECASE)
-_ADDRESS = re.compile(r"\b(?:Address|Địa\s*chỉ|Nơi\s*ở)\s*[:#-]?\s*[^;\n]{6,80}", re.IGNORECASE)
+_ADDRESS = re.compile(r"\b(?:Address|Địa\s*chỉ|Nơi\s*ở)\s*:\s*[^;\n]{6,80}", re.IGNORECASE)
 _BULLETS = "•·●▪■◦▶►➢✓✔❖*–—-"
 
 
