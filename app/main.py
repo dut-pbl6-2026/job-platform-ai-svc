@@ -190,6 +190,8 @@ def create_app(
 
     @app.post("/api/ai/session", status_code=201)
     async def create_session(user: UserId):
+        if not app.state.chat_limiter.allow(user):
+            raise RateLimited("Too many chat sessions created; try again later.")
         sid = str(uuid.uuid4())
         record = await run_in_threadpool(app.state.chat.save, user, sid, [])
         return {"sessionId": sid, "createdAt": record["created_at"]}
