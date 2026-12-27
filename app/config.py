@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     search_service_url: str = ""  # e.g. http://search:5003 ; empty => chat job search is unavailable
     search_http_timeout_seconds: float = 5.0
     chat_rate_per_hour: int = 20  # per user, token bucket with a one-hour window
+    session_rate_per_min: int = 30  # dedicated per-user cap on POST /api/ai/session so session creation does not consume chat_rate_per_hour
     chat_session_ttl_seconds: int = 24 * 3600  # sliding: refreshed on every message
     # Bearer that search-svc presents to /api/internal/* (embedding). Environment only, no default in code.
     # Required outside Development (>= 32 characters, enforced at startup). Empty in Development => those endpoints refuse every call.

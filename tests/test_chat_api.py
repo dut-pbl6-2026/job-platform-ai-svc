@@ -316,5 +316,15 @@ def test_session_endpoints_are_not_rate_limited(emb, search):
             assert c.post("/api/ai/session", headers=ALICE).status_code == 201
 
 
+def test_session_creation_has_dedicated_flood_limiter(emb, search):
+    settings = Settings(jwt_metadata_address="", dev_auth_enabled=True, environment="Development", redis_url="", ocr_concurrency=1, chat_rate_per_hour=5, session_rate_per_min=2)
+    with TestClient(create_app(settings, emb, None, search_client=search)) as c:
+        assert c.post("/api/ai/session", headers=ALICE).status_code == 201
+        assert c.post("/api/ai/session", headers=ALICE).status_code == 201
+        r = c.post("/api/ai/session", headers=ALICE)
+        assert r.status_code == 429 and r.json()["code"] == "rate_limited"
+        assert chat(c, "viết CV").status_code == 200  # chat_limiter budget remains untouched
+
+
 def test_chat_has_its_own_limiter_so_the_score_bucket_is_untouched(chat_client):
     assert chat_client.app.state.chat_limiter is not chat_client.app.state.limiter

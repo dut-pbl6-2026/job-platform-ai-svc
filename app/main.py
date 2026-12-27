@@ -77,6 +77,7 @@ def create_app(
         app.state.chat = ChatSessions(await run_in_threadpool(ResultCache, "", settings.chat_session_ttl_seconds, 2048, prefix="ai:chat:", client=client))
         app.state.search = search_client or SearchClient(settings.search_service_url, settings.search_http_timeout_seconds)
         app.state.chat_limiter = RateLimiter(settings.chat_rate_per_hour, window_seconds=3600)
+        app.state.session_limiter = RateLimiter(settings.session_rate_per_min)
         app.state.limiter = RateLimiter(settings.rate_limit_per_min)
         app.state.sem = asyncio.Semaphore(settings.ocr_concurrency)
         yield
@@ -190,7 +191,7 @@ def create_app(
 
     @app.post("/api/ai/session", status_code=201)
     async def create_session(user: UserId):
-        if not app.state.chat_limiter.allow(user):
+        if not app.state.session_limiter.allow(user):
             raise RateLimited("Too many chat sessions created; try again later.")
         sid = str(uuid.uuid4())
         record = await run_in_threadpool(app.state.chat.save, user, sid, [])
